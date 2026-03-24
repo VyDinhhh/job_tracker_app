@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Submission Tracker</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --pink-50: #fff1f8;
+            --pink-100: #ffd9ec;
+            --pink-200: #ffb6da;
+            --pink-300: #ff8cc3;
+            --pink-400: #ff66ad;
+            --pink-500: #ff3d96;
+            --pink-600: #e82f84;
+            --pink-700: #c4206d;
+            --pink-800: #8b144c;
+            --lavender: #f4e8ff;
+            --rose-card: rgba(255, 255, 255, 0.88);
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(255, 182, 218, 0.65), transparent 25%),
+                radial-gradient(circle at top right, rgba(244, 232, 255, 0.85), transparent 28%),
+                linear-gradient(135deg, #fff5fb 0%, #fff0f7 45%, #fdf4ff 100%);
+            color: #4a2340;
+        }
+
+        .hero-card,
+        .tracker-card,
+        .stat-card {
+            background: var(--rose-card);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 102, 173, 0.14);
+            box-shadow: 0 12px 32px rgba(196, 32, 109, 0.10);
+        }
+
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 28px;
+        }
+
+        .hero-card::after {
+            content: "";
+            position: absolute;
+            inset: auto -60px -60px auto;
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, rgba(255, 102, 173, 0.20), transparent 65%);
+            pointer-events: none;
+        }
+
+        .sparkle-badge {
+            background: linear-gradient(135deg, var(--pink-500), var(--pink-700));
+            color: white;
+            border-radius: 999px;
+            padding: 0.55rem 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            box-shadow: 0 10px 24px rgba(255, 61, 150, 0.25);
+        }
+
+        .hero-title {
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--pink-800);
+        }
+
+        .hero-subtext {
+            color: #7b4266;
+            max-width: 760px;
+        }
+
+        .motivation-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255, 236, 246, 0.96));
+            border: 1px solid rgba(255, 102, 173, 0.18);
+            border-radius: 22px;
+        }
+
+        .motivation-quote {
+            font-size: 1.02rem;
+            color: #7c335c;
+            margin-bottom: 0;
+        }
+
+        .stat-card {
+            border-radius: 22px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(255, 61, 150, 0.16), rgba(255, 182, 218, 0.36));
+            color: var(--pink-700);
+            font-size: 1.3rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--pink-800);
+            line-height: 1;
+        }
+
+        .tracker-card {
+            border-radius: 24px;
+        }
+
+        .card-title-fancy {
+            color: var(--pink-800);
+            font-weight: 700;
+        }
+
+        .form-label {
+            font-weight: 700;
+            color: #723452;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 14px;
+            border-color: rgba(255, 102, 173, 0.20);
+            padding: 0.8rem 0.95rem;
+            box-shadow: none;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--pink-400);
+            box-shadow: 0 0 0 0.25rem rgba(255, 102, 173, 0.18);
+        }
+
+        .btn-pink {
+            background: linear-gradient(135deg, var(--pink-500), var(--pink-700));
+            border: none;
+            color: white;
+            font-weight: 700;
+            border-radius: 14px;
+            padding: 0.85rem 1.1rem;
+            box-shadow: 0 12px 24px rgba(255, 61, 150, 0.24);
+        }
+
+        .btn-pink:hover {
+            color: white;
+            background: linear-gradient(135deg, #ff2d8c, #b91863);
+        }
+
+        .btn-soft {
+            background: rgba(255, 61, 150, 0.08);
+            color: var(--pink-700);
+            border: 1px solid rgba(255, 61, 150, 0.12);
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .btn-soft:hover {
+            background: rgba(255, 61, 150, 0.14);
+            color: var(--pink-800);
+        }
+
+        .btn-delete {
+            background: rgba(220, 53, 69, 0.08);
+            color: #b42336;
+            border: 1px solid rgba(220, 53, 69, 0.10);
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .btn-delete:hover {
+            background: rgba(220, 53, 69, 0.14);
+            color: #8f1323;
+        }
+
+        .table-shell {
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 102, 173, 0.10);
+        }
+
+        .table thead th {
+            background: rgba(255, 61, 150, 0.08);
+            color: #7a335b;
+            font-weight: 700;
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(255, 61, 150, 0.03);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border-radius: 999px;
+            padding: 0.5rem 0.9rem;
+            font-weight: 700;
+            background: rgba(255, 61, 150, 0.10);
+            color: var(--pink-700);
+        }
+
+        .link-job {
+            color: var(--pink-700);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .link-job:hover {
+            color: var(--pink-800);
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255, 241, 248, 1));
+            border: 1px dashed rgba(255, 102, 173, 0.28);
+            border-radius: 20px;
+        }
+
+        .tiny-note {
+            color: #8b5a77;
+            font-size: 0.92rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-4 py-md-5">
+    <section class="hero-card p-4 p-md-5 mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-4 align-items-lg-center">
+            <div>
+                <span class="sparkle-badge mb-3"><i class="bi bi-stars"></i> Keep going — every application builds momentum</span>
+                <h1 class="display-5 hero-title mb-3"><i class="bi bi-briefcase-heart me-2"></i>Job Submission Tracker</h1>
+                <p class="hero-subtext fs-5 mb-0">
+                    Track applications, interviews, follow-ups, and wins in one place. Staying organized makes the process feel lighter — and every entry is progress.
+                </p>
+            </div>
+            <div class="motivation-box p-4 shadow-sm">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="stat-icon flex-shrink-0"><i class="bi bi-trophy-fill"></i></div>
+                    <div>
+                        <h2 class="h5 mb-2 card-title-fancy">Motivation boost</h2>
+                        <p class="motivation-quote">“You do not need every company to say yes. You just need the right one.”</p>
+                        <div class="tiny-note mt-2"><i class="bi bi-heart-fill me-1"></i> Small steps count. Keep your streak alive today.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="text-secondary small text-uppercase fw-semibold">Total</div>
+                        <div class="stat-number">{{ summary.total }}</div>
+                    </div>
+                    <span class="stat-icon"><i class="bi bi-collection-fill"></i></span>
+                </div>
+                <div class="tiny-note">All applications logged</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="text-secondary small text-uppercase fw-semibold">Applied</div>
+                        <div class="stat-number">{{ summary.applied }}</div>
+                    </div>
+                    <span class="stat-icon"><i class="bi bi-send-check-fill"></i></span>
+                </div>
+                <div class="tiny-note">Applications currently out</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="text-secondary small text-uppercase fw-semibold">Interview</div>
+                        <div class="stat-number">{{ summary.interview }}</div>
+                    </div>
+                    <span class="stat-icon"><i class="bi bi-chat-heart-fill"></i></span>
+                </div>
+                <div class="tiny-note">Conversations in motion</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="text-secondary small text-uppercase fw-semibold">Offers</div>
+                        <div class="stat-number">{{ summary.offer }}</div>
+                    </div>
+                    <span class="stat-icon"><i class="bi bi-gem"></i></span>
+                </div>
+                <div class="tiny-note">Proof your effort is paying off</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tracker-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+                <h2 class="h3 card-title-fancy mb-1"><i class="bi bi-pencil-square me-2"></i>{{ 'Edit Application' if edit_job else 'Add New Application' }}</h2>
+                <p class="tiny-note mb-0">Capture each submission so follow-ups and progress are easy to track.</p>
+            </div>
+        </div>
+
+        <form method="post" action="{{ url_for('save_job', job_id=edit_job['id']) if edit_job else url_for('save_job') }}" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Company</label>
+                <input class="form-control" type="text" name="company" value="{{ edit_job['company'] if edit_job else '' }}" placeholder="OpenAI" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Role</label>
+                <input class="form-control" type="text" name="role" value="{{ edit_job['role'] if edit_job else '' }}" placeholder="Software Engineer" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select class="form-select" name="status" required>
+                    {% for status in statuses %}
+                        <option value="{{ status }}" {% if edit_job and edit_job['status'] == status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Date Applied</label>
+                <input class="form-control" type="date" name="date_applied" value="{{ edit_job['date_applied'] if edit_job else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Follow-up Date</label>
+                <input class="form-control" type="date" name="follow_up_date" value="{{ edit_job['follow_up_date'] if edit_job else '' }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Job Link</label>
+                <input class="form-control" type="url" name="job_link" value="{{ edit_job['job_link'] if edit_job else '' }}" placeholder="https://company.com/jobs/...">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Notes</label>
+                <textarea class="form-control" name="notes" rows="4" placeholder="Recruiter name, interview details, salary range, reminders...">{{ edit_job['notes'] if edit_job else '' }}</textarea>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2 justify-content-end">
+    {% if edit_job %}
+        <a href="{{ url_for('home') }}" class="btn btn-soft"><i class="bi bi-arrow-counterclockwise me-2"></i>Cancel Edit</a>
+    {% endif %}
+    <button type="submit" class="btn btn-pink"><i class="bi bi-floppy-fill me-2"></i>{{ 'Update Application' if edit_job else 'Save Application' }}</button>
+</div>
+        </form>
+    </section>
+
+    <section class="tracker-card p-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+            <div>
+                <h2 class="h3 card-title-fancy mb-1"><i class="bi bi-kanban-fill me-2"></i>Applications</h2>
+                <p class="tiny-note mb-0">Filter by status and keep your search process visible.</p>
+            </div>
+
+            <form method="get" action="{{ url_for('home') }}" class="row g-2 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label mb-1">Status</label>
+                    <select class="form-select" name="status">
+                        <option value="">All</option>
+                        {% for status in statuses %}
+                            <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-pink"><i class="bi bi-funnel-fill me-2"></i>Apply Filter</button>
+                </div>
+                {% if selected_status %}
+                <div class="col-auto">
+                    <a href="{{ url_for('home') }}" class="btn btn-soft"><i class="bi bi-x-circle me-2"></i>Clear</a>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if jobs %}
+        <div class="table-responsive table-shell">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Applied</th>
+                        <th>Follow-up</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark-emphasis">{{ job['company'] }}</div>
+                            {% if job['job_link'] %}
+                                <a class="link-job" href="{{ job['job_link'] }}" target="_blank"><i class="bi bi-box-arrow-up-right me-1"></i>Job posting</a>
+                            {% endif %}
+                        </td>
+                        <td>{{ job['role'] }}</td>
+                        <td><span class="status-pill"><i class="bi bi-record-circle-fill"></i>{{ job['status'] }}</span></td>
+                        <td>{{ job['date_applied'] or '-' }}</td>
+                        <td>{{ job['follow_up_date'] or '-' }}</td>
+                        <td class="text-secondary">{{ job['notes'] or '-' }}</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-sm btn-soft" href="{{ url_for('edit_job', job_id=job['id']) }}"><i class="bi bi-pencil-fill me-1"></i>Edit</a>
+                                <a class="btn btn-sm btn-delete" href="{{ url_for('delete_job', job_id=job['id']) }}" onclick="return confirm('Delete this application?')"><i class="bi bi-trash3-fill me-1"></i>Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state p-5 text-center">
+            <div class="display-6 mb-3 text-danger-emphasis"><i class="bi bi-balloon-heart-fill"></i></div>
+            <h3 class="h4 card-title-fancy">Your tracker is ready</h3>
+            <p class="tiny-note mb-0">Add your first application above. One entry today is still progress.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
